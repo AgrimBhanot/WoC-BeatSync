@@ -2,12 +2,16 @@ import requests
 import urllib.parse
 from flask import Flask, redirect, request, jsonify, session
 from datetime import datetime, timedelta
+from dotenv import load_dotenv as ld
+import os
 
 app = Flask(__name__)
 app.secret_key = 'Secret_key_beat_sync'
 
-CLIENT_ID = 'c58d62a79a974d6f91cc239fdfc8df07'
-CLIENT_SECRET = '5e7ef0802df44605a3afe264e1dfa794'
+ld()
+CLIENT_ID = os.getenv('CLIENT_ID')
+CLIENT_SECRET = os.getenv('CLIENT_SECRET')
+
 REDIRECT_URI = 'http://localhost:5000/callback'
 
 AUTH_URL = 'https://accounts.spotify.com/authorize'
