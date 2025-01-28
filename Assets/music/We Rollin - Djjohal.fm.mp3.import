@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://3vnfvaxt2mfl"
+path="res://.godot/imported/We Rollin - Djjohal.fm.mp3-0aed2aacf3d92ec2e4bc78d17cc53a8c.mp3str"
+
+[deps]
+
+source_file="res://Assets/music/We Rollin - Djjohal.fm.mp3"
+dest_files=["res://.godot/imported/We Rollin - Djjohal.fm.mp3-0aed2aacf3d92ec2e4bc78d17cc53a8c.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

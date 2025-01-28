@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://qs3v5gh7ije8"
+path="res://.godot/imported/piano.mp3-1c113f38af50b4e90d09710016439935.mp3str"
+
+[deps]
+
+source_file="res://built-in music/piano.mp3"
+dest_files=["res://.godot/imported/piano.mp3-1c113f38af50b4e90d09710016439935.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

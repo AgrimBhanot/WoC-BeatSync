@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://57u3232ku7wc"
+path="res://.godot/imported/highbeat.mp3-8f521992033250d49f0598b0079478cd.mp3str"
+
+[deps]
+
+source_file="res://built-in music/highbeat.mp3"
+dest_files=["res://.godot/imported/highbeat.mp3-8f521992033250d49f0598b0079478cd.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3 uid="uid://bfqyp17f65kdm"]
+
+[ext_resource type="Script" path="res://scripts/music_manager.gd" id="1_112wq"]
+
+[node name="Node" type="Node"]
+script = ExtResource("1_112wq")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 13.0
+one_shot = true
+
+[connection signal="finished" from="AudioStreamPlayer" to="." method="_on_audio_stream_player_finished"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
