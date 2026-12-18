@@ -1,0 +1,170 @@
+[gd_scene load_steps=12 format=3 uid="uid://cds5h0mma23h3"]
+
+[ext_resource type="Script" uid="uid://cript6tk64oxu" path="res://src/menus/song_select/analysis_client.gd" id="2_juyay"]
+[ext_resource type="Texture2D" uid="uid://qush1vvl5fjf" path="res://assets/sprites/ui/progress_bar_fill.png" id="4_tdj0f"]
+[ext_resource type="Script" uid="uid://b3syfir5t0bog" path="res://src/menus/song_select/song_list.gd" id="4_xmoxb"]
+[ext_resource type="FontFile" uid="uid://dsj4gwxcfl2kp" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="5_0j245"]
+[ext_resource type="Script" uid="uid://bpmxiwvd6fvov" path="res://src/menus/song_select/song_entry_button.gd" id="7_l1b6h"]
+[ext_resource type="Script" uid="uid://sdhskrvc3w1p" path="res://src/menus/song_select/song_select.gd" id="8_tis2q"]
+[ext_resource type="Texture2D" uid="uid://csvqdlmil8psj" path="res://assets/sprites/backgrounds/song_select_bg.jpg" id="8_yhsac"]
+[ext_resource type="FontFile" uid="uid://dojsrn2kmvgeg" path="res://assets/fonts/PixelOperator8.ttf" id="9_c680c"]
+[ext_resource type="AudioStream" uid="uid://btqyho8c4k8k" path="res://assets/audio/music/time_for_adventure.mp3" id="10_o7gv2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x7bes"]
+bg_color = Color(0.914969, 0.453587, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3fqlo"]
+bg_color = Color(0.6, 0.6, 1, 1)
+
+[node name="SongSelect" type="Node"]
+script = ExtResource("8_tis2q")
+
+[node name="AnalysisClient" type="Node" parent="."]
+script = ExtResource("2_juyay")
+
+[node name="HTTPRequest" type="HTTPRequest" parent="AnalysisClient"]
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI"]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 351.0
+offset_right = 182.0
+offset_bottom = 431.0
+scale = Vector2(9.7524, 7.17292)
+
+[node name="SongList" type="VBoxContainer" parent="UI/ScrollContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("4_xmoxb")
+
+[node name="EntryTemplate" type="TextureRect" parent="UI/ScrollContainer/SongList"]
+layout_mode = 2
+texture = ExtResource("4_tdj0f")
+expand_mode = 5
+stretch_mode = 5
+
+[node name="Button" type="Button" parent="UI/ScrollContainer/SongList/EntryTemplate"]
+layout_mode = 0
+offset_left = 65.2147
+offset_top = 1.95179
+offset_right = 121.215
+offset_bottom = 38.9518
+scale = Vector2(0.2, 0.2)
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_font_sizes/font_size = 8
+text = "SELECT"
+script = ExtResource("7_l1b6h")
+
+[node name="Label" type="Label" parent="UI/ScrollContainer/SongList/EntryTemplate/Button"]
+layout_mode = 0
+offset_left = -306.0
+offset_top = -4.0
+offset_right = -11.0
+offset_bottom = 50.0
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_font_sizes/font_size = 8
+text = "GET ANALYSIS DATA"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Background" type="Sprite2D" parent="UI"]
+z_index = -1
+position = Vector2(578, 501)
+scale = Vector2(0.4, 0.339)
+texture = ExtResource("8_yhsac")
+
+[node name="InstructionsLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+layout_mode = 2
+offset_left = 215.0
+offset_top = 58.0
+offset_right = 957.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.92549, 0.258824, 0, 1)
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_font_sizes/font_size = 16
+text = "CHOOSE SONGS
+(ONLY THOSE WITH AUDIO ANALYSIS WILL BE SHOWN HERE)
+(SO GET IT DONE)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="Node" parent="."]
+
+[node name="UploadButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+offset_left = 979.0
+offset_top = 61.0
+offset_right = 1151.0
+offset_bottom = 106.0
+theme_override_colors/font_color = Color(0, 0.925685, 0.459272, 1)
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_font_sizes/font_size = 16
+text = "Song Upload 
+Done"
+
+[node name="BackButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+offset_left = 983.0
+offset_top = 112.0
+offset_right = 1149.0
+offset_bottom = 157.0
+theme_override_fonts/font = ExtResource("9_c680c")
+theme_override_font_sizes/font_size = 16
+text = "BACK TO
+TITLE SCREEN"
+
+[node name="RefreshButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+texture_filter = 2
+offset_left = 1020.0
+offset_top = 9.0
+offset_right = 1147.0
+offset_bottom = 52.0
+text = "REFRESH
+"
+
+[node name="StartButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+offset_left = 249.0
+offset_top = 132.0
+offset_right = 1163.0
+offset_bottom = 240.0
+scale = Vector2(0.76, 0.800001)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_styles/hover = SubResource("StyleBoxFlat_x7bes")
+theme_override_styles/normal = SubResource("StyleBoxFlat_3fqlo")
+text = "GENERATE GAME"
+
+[node name="SongOrderLabel" type="Label" parent="Buttons"]
+unique_name_in_owner = true
+offset_left = 62.0
+offset_top = 222.0
+offset_right = 1115.0
+offset_bottom = 301.0
+theme_override_colors/font_color = Color(0, 0.581257, 0.486373, 1)
+theme_override_colors/font_shadow_color = Color(1, 0.968627, 0.368627, 1)
+theme_override_colors/font_outline_color = Color(1, 0.431373, 0.780392, 1)
+theme_override_fonts/font = ExtResource("5_0j245")
+theme_override_font_sizes/font_size = 16
+text = "song list"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(578, 495)
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_o7gv2")
+autoplay = true
+parameters/looping = true

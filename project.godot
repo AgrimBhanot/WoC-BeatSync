@@ -11,16 +11,16 @@ config_version=5
 [application]
 
 config/name="BS_Test_1"
-run/main_scene="res://Scenes/Start.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+run/main_scene="res://src/menus/start_menu/start_menu.tscn"
+config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
-PlayerWfc="*res://wfc/player_wfc.gd"
-MusicMangement="*res://Scenes/music_mangement.tscn"
-Global="*res://scripts/global.gd"
-resources="*res://scripts/loading.gd"
+GameState="*res://src/autoload/game_state.gd"
+SaveManager="*res://src/autoload/save_manager.gd"
+MusicManager="*res://src/autoload/music_manager.tscn"
+GameFlow="*res://src/autoload/game_flow.gd"
 
 [display]
 

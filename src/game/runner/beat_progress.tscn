@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3 uid="uid://l25gtsdsh6cj"]
+
+[ext_resource type="Texture2D" uid="uid://b3o1deome4flq" path="res://assets/sprites/ui/radial_progress_bg.png" id="1_6saoc"]
+[ext_resource type="Script" uid="uid://d4cjm2v3m2j7h" path="res://src/game/runner/beat_progress.gd" id="1_i6yhg"]
+[ext_resource type="Texture2D" uid="uid://cflri4eexv8el" path="res://assets/sprites/ui/radial_progress_fill.png" id="3_kcc5j"]
+
+[node name="BeatProgress" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -908.0
+offset_bottom = -454.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_i6yhg")
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.001
+anchor_right = 0.001
+offset_left = -151.152
+offset_top = -143.0
+offset_right = 148.848
+offset_bottom = 157.0
+scale = Vector2(0.25, 0.25)
+localize_numeral_system = false
+value = 40.0
+fill_mode = 4
+texture_under = ExtResource("1_6saoc")
+texture_progress = ExtResource("3_kcc5j")
+tint_under = Color(1, 0.639, 0.62, 0.886275)
+tint_over = Color(0.431373, 0.168627, 0, 1)
+tint_progress = Color(0.362235, 0.000305967, 0.432702, 1)
