@@ -1,0 +1,6 @@
+# Optional: the "Beat This!" neural beat tracker (more accurate beats on hard
+# songs). Downloads PyTorch (about 200 MB on Windows) and, on first use, the
+# model weights. analyze.py uses it automatically when it is installed.
+-r requirements.txt
+torch
+beat-this

@@ -1,0 +1,141 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/menus/results/results_screen.gd" id="1_results"]
+[ext_resource type="Theme" path="res://src/ui/game_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://csvqdlmil8psj" path="res://assets/sprites/backgrounds/song_select_bg.jpg" id="3_bg"]
+
+[node name="ResultsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_results")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.12, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -230.0
+offset_right = 380.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Items" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Panel/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "SONG CLEARED!"
+horizontal_alignment = 1
+
+[node name="SongLabel" type="Label" parent="Panel/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="Panel/Items"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="GradeLabel" type="Label" parent="Panel/Items/Stats"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 140)
+layout_mode = 2
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 128
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Numbers" type="VBoxContainer" parent="Panel/Items/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="Panel/Items/Stats/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "0"
+
+[node name="AccuracyLabel" type="Label" parent="Panel/Items/Stats/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ACCURACY"
+
+[node name="ComboLabel" type="Label" parent="Panel/Items/Stats/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MAX COMBO"
+
+[node name="HoldsLabel" type="Label" parent="Panel/Items/Stats/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+
+[node name="CountsLabel" type="Label" parent="Panel/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="ExtrasLabel" type="Label" parent="Panel/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 1, 0.6, 1)
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Items"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="NextButton" type="Button" parent="Panel/Items/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "NEXT SONG"
+
+[node name="RetryButton" type="Button" parent="Panel/Items/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RETRY"
+
+[node name="QuitButton" type="Button" parent="Panel/Items/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "TITLE SCREEN"

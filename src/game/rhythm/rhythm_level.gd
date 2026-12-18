@@ -1,80 +1,147 @@
 class_name RhythmLevel
-extends Node
-## Rhythm mode: for every beat of the current song, spawns an arrow on the right
-## and a slime enemy somewhere around the player. Hitting the arrow's key when it
-## reaches the hit zone defeats the slime; missing it lets the slime attack.
+extends RhythmGameLevel
+## Rhythm mode ("Slime Defense"): the knight guards the left of the screen.
+## Every note sends a slime at it that arrives exactly on the note's time, and
+## its arrow scrolls along the lanes at the bottom at the same moment.
+## LOW notes are green slimes hopping along the ground (press DOWN); HIGH notes
+## are purple slimes flying in (press UP). Hold notes are big slimes the knight
+## has to keep pushing back until the trail ends.
 
-const BEAT_ARROW_SCENE := preload("res://src/game/rhythm/beat_arrow.tscn")
-const SLIME_ENEMY_SCENE := preload("res://src/game/rhythm/slime_enemy.tscn")
+## Seconds a note is on screen before it must be hit (at normal speed).
+const SCROLL_TIME := 1.9
+const KNIGHT_POSITION := Vector2(-140, -15)
+## Where slimes start and where they meet the knight.
+const SLIME_START_X := 215.0
+const SLIME_TARGET_X := -124.0
+const GROUND_Y := 0.0
+const FLY_START_Y := -50.0
+const FLY_TARGET_Y := -26.0
+const HOP_HEIGHT := 10.0
+const BASE_ZOOM := Vector2(3, 3)
 
-## Where arrows appear. They reach the hit zone (x = 0) after
-## ARROW_SPAWN.x / BeatArrow.SPEED seconds.
-const ARROW_SPAWN := Vector2(200, 75)
-## Seconds an arrow takes to reach the hit zone. The song starts after this
-## lead-in so each arrow arrives exactly on its beat.
-const LEAD_TIME := ARROW_SPAWN.x / BeatArrow.SPEED
-## Enemies spawn at x in [-180, 180] and y in [-110, 90], but at least
-## ENEMY_MIN_DISTANCE_X away horizontally and outside the band ENEMY_BLOCKED_Y.
-const ENEMY_RANGE_X := Vector2i(-180, 180)
-const ENEMY_RANGE_Y := Vector2i(-110, 90)
-const ENEMY_MIN_DISTANCE_X := 85
-const ENEMY_BLOCKED_Y := Vector2i(-100, 10)
+@onready var track: LaneTrack = %Track
+@onready var enemies: Node2D = %Enemies
+@onready var effects: Node2D = %Effects
+@onready var knight: RhythmKnight = $Player
+@onready var camera: Camera2D = $Camera2D
 
-var _song: BeatMap
-var _elapsed := 0.0
-var _next_beat := 0
-var _music_started := false
-var _progress_saved := false
-
-
-func _ready() -> void:
-	_song = GameState.current_song()
-	if _song == null:
-		push_error("RhythmLevel: no song selected")
-		set_process(false)
+var _slimes: Array[Slime] = []
+var _hold_spark_timer := 0.0
 
 
-func _process(delta: float) -> void:
-	if GameState.health <= 0:
-		set_process(false)
-		GameFlow.restart_level()
-		return
-
-	_elapsed += delta
-	if not _music_started and _elapsed >= LEAD_TIME:
-		_music_started = true
-		GameFlow.play_current_song()
-
-	while _next_beat < _song.rhythms.size() and _elapsed >= _song.rhythms[_next_beat]:
-		_spawn_beat()
-		_next_beat += 1
-
-	if _next_beat == _song.rhythms.size() and not _progress_saved:
-		_progress_saved = true
-		SaveManager.add_progress(GameState.score)
+func _controls_hint() -> String:
+	return "DOWN / S : green slimes on the ground      UP / W : purple slimes in the air\nhold the key for big slimes      ESC : pause"
 
 
-## Spawns one arrow + enemy pair. They live under a shared node so they can be
-## removed together.
-func _spawn_beat() -> void:
-	var pair := Node.new()
-	pair.name = "BeatPair"
-	var arrow: BeatArrow = BEAT_ARROW_SCENE.instantiate()
-	var enemy: SlimeEnemy = SLIME_ENEMY_SCENE.instantiate()
-	arrow.position = ARROW_SPAWN
-	arrow.enemy = enemy
-	enemy.position = _random_enemy_position()
-	enemy.finished.connect(pair.queue_free)
-	pair.add_child(arrow)
-	pair.add_child(enemy)
-	add_child(pair)
+func _spawn_ahead() -> float:
+	return SCROLL_TIME / speed_factor()
 
 
-func _random_enemy_position() -> Vector2:
-	var x := 0
-	while absi(x) < ENEMY_MIN_DISTANCE_X:
-		x = randi_range(ENEMY_RANGE_X.x, ENEMY_RANGE_X.y)
-	var y := 0
-	while y > ENEMY_BLOCKED_Y.x and y < ENEMY_BLOCKED_Y.y:
-		y = randi_range(ENEMY_RANGE_Y.x, ENEMY_RANGE_Y.y)
-	return Vector2(x, y)
+func _setup_level() -> void:
+	knight.position = KNIGHT_POSITION
+	track.setup(song, KNIGHT_POSITION.x, _spawn_ahead())
+
+
+func _spawn_note(note: Note) -> void:
+	track.add_note(note)
+	var slime := Slime.new(note, note.lane == Note.Lane.HIGH)
+	if note.is_hold():
+		slime.scale = Vector2(1.5, 1.5)
+	slime.sprite.flip_h = false
+	enemies.add_child(slime)
+	note.view = slime
+	_slimes.append(slime)
+	_place_slime(slime, MusicManager.song_time())
+
+
+func _update_level(time: float, delta: float) -> void:
+	track.update(time, delta)
+	_slimes = _slimes.filter(func(s: Slime) -> bool: return is_instance_valid(s) and not s.is_dead())
+	for slime in _slimes:
+		_place_slime(slime, time)
+	camera.zoom = camera.zoom.lerp(BASE_ZOOM, minf(1.0, 10.0 * delta))
+	_hold_spark_timer -= delta
+	if _hold_spark_timer <= 0.0:
+		_hold_spark_timer = 0.07
+		for lane in [Note.Lane.LOW, Note.Lane.HIGH]:
+			if judge.is_holding(lane):
+				var y := GROUND_Y - 10.0 if lane == Note.Lane.LOW else FLY_TARGET_Y
+				Fx.sparkle(effects, Vector2(SLIME_TARGET_X - 4, y), LaneTrack.LANE_COLORS[lane], 4, 40.0)
+
+
+## Moves a slime so it reaches the knight exactly at its note's time.
+func _place_slime(slime: Slime, time: float) -> void:
+	var note := slime.note
+	var remaining := maxf(note.time - time, 0.0)
+	var progress := 1.0 - remaining / _spawn_ahead()
+	var x := lerpf(SLIME_START_X, SLIME_TARGET_X, progress)
+	var y: float
+	if note.holding:
+		x = SLIME_TARGET_X + 6.0 + 2.0 * sin(time * 45.0)
+	if note.lane == Note.Lane.LOW:
+		# Hops land on the beat grid, counted back from the note's time.
+		var beats_left := remaining / song.beat_length()
+		y = GROUND_Y - absf(sin(beats_left * PI)) * HOP_HEIGHT
+	else:
+		y = lerpf(FLY_START_Y, FLY_TARGET_Y, progress) + sin(time * 7.0 + note.index) * 3.0
+	slime.position = Vector2(x, y)
+
+
+func _on_lane_pressed(lane: Note.Lane, note: Note) -> void:
+	track.flash_lane(lane, 1.0 if note != null else 0.5)
+	knight.attack(lane == Note.Lane.HIGH)
+	if note == null:
+		var y := -12.0 if lane == Note.Lane.LOW else FLY_TARGET_Y
+		Fx.slash(effects, Vector2(KNIGHT_POSITION.x + 14, y), 1.0, Color(1, 1, 1, 0.5), 8.0)
+
+
+func _on_note_hit(note: Note, grade: Judgement.Grade) -> void:
+	var color := Judgement.COLORS[grade]
+	var slime := note.view as Slime
+	var where := Vector2(SLIME_TARGET_X, -10.0 if note.lane == Note.Lane.LOW else FLY_TARGET_Y)
+	if is_instance_valid(slime):
+		where = slime.position + Vector2(0, -8)
+		if not note.is_hold():
+			slime.defeat(1.0)
+	Fx.slash(effects, where, 1.0, color)
+	Fx.sparkle(effects, where, color, 16 if grade == Judgement.Grade.PERFECT else 9)
+	if grade == Judgement.Grade.PERFECT:
+		camera.zoom = BASE_ZOOM * 1.025
+
+
+func _on_note_missed(note: Note) -> void:
+	var slime := note.view as Slime
+	if is_instance_valid(slime):
+		slime.splat()
+	knight.hurt()
+	Fx.lightning(effects, knight.position + Vector2(0, 22), 80.0)
+	Fx.shake(camera, 3.0)
+
+
+func _on_hold_finished(note: Note, completed: bool) -> void:
+	var slime := note.view as Slime
+	var where := slime.position + Vector2(0, -10) if is_instance_valid(slime) else Vector2(SLIME_TARGET_X, -10)
+	if completed:
+		if is_instance_valid(slime):
+			slime.defeat(1.0)
+		Fx.sparkle(effects, where, Judgement.COLORS[Judgement.Grade.PERFECT], 24, 90.0)
+		Fx.popup(effects, where + Vector2(0, -14), "HOLD!", Judgement.COLORS[Judgement.Grade.PERFECT])
+	else:
+		if is_instance_valid(slime):
+			slime.splat()
+		knight.hurt()
+		Fx.shake(camera, 2.0)
+
+
+func _on_beat(index: int, is_downbeat: bool) -> void:
+	var energy := song.energy[index] if index < song.energy.size() else 0.5
+	knight.pulse(1.0 if is_downbeat else 0.5)
+	track.pulse_beat(1.0 if is_downbeat else 0.5)
+	camera.zoom = BASE_ZOOM * (1.0 + (0.035 if is_downbeat else 0.015) * (0.5 + energy))
+	if GameState.is_fever():
+		Fx.sparkle(effects, knight.position + Vector2(0, 10), Color(1, 0.6, 0.15), 8, 50.0)
+
+
+func _on_failed() -> void:
+	knight.die()
+	Fx.lightning(effects, knight.position + Vector2(0, 22), 90.0)

@@ -1,80 +1,86 @@
 # BeatSync Adventure
 
-A Godot 4.5 rhythm game. Pick songs (built-in or your own), and every beat of the
-song sends an arrow to the hit zone and a slime after the player. Hit the arrow's
-key on the beat to defeat the slime; miss it and the slime strikes you with lightning.
+A Godot 4.5 rhythm game. Pick songs (built-in or your own), and play along: every
+note lands on something you can hear in the music. Two keys, two lanes:
+**UP / W** for high notes, **DOWN / S** for low notes, hold the key on long notes.
+
+The first song of a session is always **Slime Defense** (rhythm mode). Every song
+after it is played in a random mode:
+
+| Mode | Scene | Low notes (DOWN) | High notes (UP) |
+|------|-------|------------------|-----------------|
+| Slime Defense | `src/game/rhythm/` | green slimes hopping in on the beat | purple slimes flying in |
+| Beat Runner | `src/game/runner/` | slimes on the ground: slash | coins in the air: jump |
+| Gravity Flip | `src/game/gravity/` | slimes on the floor: flip down and strike | slimes on the ceiling: flip up and strike |
+
+Every press is judged PERFECT (within 45 ms), GREAT (90 ms), GOOD (140 ms) or MISS.
+Hits build a combo (score multiplier up to x4), PERFECT and GREAT hits fill the fever
+meter (score x2 for 8 seconds), misses cost health. After each song a results
+screen shows the grade (S to D, F if you ran out of health) and rank progress.
 
 ## Project layout
 
 ```
 assets/            Art, fonts and audio, grouped by type
-  audio/music/     Menu music
-  audio/songs/     Built-in playable songs (beat maps in data/built_in_songs.json)
-  audio/sfx/       Sound effects
-  sprites/         backgrounds/, characters/, effects/, ui/, world/
-  source_art/      Source files that are not used in game (.eps, .piskel)
+  audio/songs/     Built-in songs (charts in data/charts/)
 data/
-  built_in_songs.json   Beat maps (onset times) for the built-in songs
+  built_in_songs.json   Catalog of built-in songs
+  charts/               One chart per built-in song (made by tools/beat_analyzer)
 src/
   autoload/        Global singletons (see below)
-  core/            Plain classes with no scene: PlayerData, BeatMap, SongLibrary, ScenePaths
-  menus/           start_menu/, song_select/  (scene + its scripts side by side)
+  core/            Classes with no scene: Note, Judgement, BeatMap, SongLibrary,
+                   SongImporter, PlayerData, SpriteSheets, ScenePaths
+  ui/              game_theme.tres (fonts, buttons, panels, bars for every menu)
+  menus/           start_menu/, song_select/, results/
   game/
-    shared/        Scenes used by several modes (the player body)
-    rhythm/        The main game mode (level, arrow, slime, HUD)
-    runner/        Prototype mode: auto-runner on a generated map
-    gravity/       Prototype mode: gravity-flip runner
-tools/             Python experiments: audio_analysis.py (librosa beat/onset detection),
-                   dynamic_bpm.py (Spotify playlist login, Flask)
+    shared/        RhythmGameLevel (base of every mode), NoteJudge, ScrollingLevel,
+                   HUD, Slime, Coin, WorldBuilder, Fx (effects)
+    rhythm/        Slime Defense
+    runner/        Beat Runner
+    gravity/       Gravity Flip
+tools/
+  beat_analyzer/   Python script that turns a song into a chart (see its README)
 ```
-
-Each feature folder holds its scenes and scripts together, so everything about
-one thing lives in one place.
 
 ## Autoloads
 
 | Name | File | Job |
 |------|------|-----|
-| `GameState` | `src/autoload/game_state.gd` | Menu choices (song source, difficulty, song order), the playlist, and the live level stats (health, score). Emits signals when they change. |
-| `SaveManager` | `src/autoload/save_manager.gd` | Loads and saves the `PlayerData` profile (`user://save/playerSavedata.tres`). Migrates saves made before the restructure. |
-| `MusicManager` | `src/autoload/music_manager.tscn` | Plays the current song. Emits `track_finished`. |
-| `GameFlow` | `src/autoload/game_flow.gd` | Scene changes and playlist progress: start game, next song, restart level, back to title. |
+| `GameState` | `src/autoload/game_state.gd` | Difficulty, selected songs, the playlist, and the live stats of the song being played (score, combo, health, fever, judgement counts). Emits signals when they change. |
+| `SaveManager` | `src/autoload/save_manager.gd` | Loads and saves the `PlayerData` profile (`user://save/playerSavedata.tres`): rank, best scores, sync offset. |
+| `MusicManager` | `src/autoload/music_manager.tscn` | Plays the song and keeps the **song clock** (`song_time()`), based on the audio playback position, so notes stay locked to the music. |
+| `GameFlow` | `src/autoload/game_flow.gd` | Scene changes and playlist progress: start, results, next song (random mode), retry, back to menus. |
 
 Rules of thumb:
 
 - Only `GameFlow` changes scenes. Scene paths live in `src/core/scene_paths.gd`.
-- Gameplay code changes stats through `GameState` functions (`damage()`, `add_score()`, ...).
-  UI listens to `GameState` signals instead of polling every frame.
-- Scripts reach their own children with `$Name` / `%Name`, never `get_child(index)`
-  or `get_parent().get_parent()`.
+- Everything that moves with the music reads `MusicManager.song_time()`, never its own timer.
+- Judging and scoring live in `NoteJudge` and `GameState`, so all modes score the same way.
+- UI listens to `GameState` signals instead of polling every frame.
 - Tunable numbers are named constants at the top of each script.
 
-## Game flow
+## Songs and charts
 
-1. **Start menu** (`start_menu.tscn`): shows rank and progress, then difficulty, then
-   built-in songs or your own songs.
-2. **Song select** (`song_select.tscn`): toggle songs on/off; the order you pick is the
-   play order. For your own songs, put audio files in `user://songs` (the "UPLOAD LOCAL
-   SONGS" button opens it) and run an analysis server so their beat maps get saved
-   (see below).
-3. **Levels**: `GameFlow.start_game()` turns the selection into `BeatMap`s (thinned out
-   by difficulty) and loads one level per song. After each song there is a 13 s gap,
-   then the next song, then back to the title screen.
+A chart (`*.chart.json`) holds the beat grid, downbeats, loudness per beat and the
+notes for easy / medium / hard. `tools/beat_analyzer/analyze.py` makes them:
+
+- **Built-in songs:** charts are in `data/charts/`, listed in `data/built_in_songs.json`.
+- **Your own songs:** "+ ADD YOUR SONGS" on the song select screen opens a file
+  picker. `SongImporter` copies the files to `user://songs/` and runs the analyzer
+  in the background, which writes `<file>.chart.json` next to each song.
+  This needs Python with librosa: run `tools/beat_analyzer/setup_windows.bat` once.
+
+If notes feel early or late (e.g. Bluetooth headphones), change **SYNC OFFSET**
+on the song select screen.
 
 ## Adding things
 
-- **A new built-in song**: drop the audio into `assets/audio/songs/`, generate its onset
-  times with `tools/audio_analysis.py`, and add an entry to `data/built_in_songs.json`.
-- **A new game mode**: make a level scene under `src/game/<mode>/` that reads
-  `GameState.current_song()` and calls `GameFlow.play_current_song()` when it is ready,
-  then add it to `GameFlow.GameMode`, `GameFlow.LEVEL_SCENES` and `ScenePaths`.
-  Set `GameFlow.game_mode` to try it.
-- **A new rank**: add it to `PlayerData.RANKS`.
+- **A new built-in song:** see `tools/beat_analyzer/README.md`.
+- **A new game mode:** make a scene under `src/game/<mode>/` whose root script
+  `extends RhythmGameLevel` (or `ScrollingLevel` for side-scrollers) and override
+  `_spawn_note()`, `_update_level()`, `_on_note_hit()`, `_on_note_missed()` and friends.
+  Then add it to `GameFlow.GameMode`, `GameFlow.LEVEL_SCENES`, `GameFlow.MODE_NAMES`
+  and `ScenePaths`. It joins the random mode rotation automatically.
+- **A new rank:** add it to `PlayerData.RANKS`.
 
-## Custom song analysis
-
-The song select screen asks a local server at `http://localhost:5000/audio_analysis`
-for beat maps (`src/menus/song_select/analysis_client.gd`). That server is not in this
-repository. It must answer
-`{"1": {"name": "song.mp3", "data": {"duration": 120.0, "rhythms": [0.5, 1.0, ...]}}, ...}`,
-where `rhythms` are onset times like the ones `tools/audio_analysis.py` produces.
+Debug: press **F9** during a song (debug builds) to let the game play itself.

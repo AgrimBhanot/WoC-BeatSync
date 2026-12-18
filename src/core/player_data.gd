@@ -30,11 +30,15 @@ const RANKS: Array[Dictionary] = [
 ## Points collected towards the next rank (0 .. PROGRESS_PER_RANK).
 @export var progress := 0
 @export var song_order := []
-## Analysed custom songs, as returned by the analysis server:
-## [{"name": "song.mp3", "data": {"duration": float, "rhythms": [float, ...]}}, ...]
+## Legacy: custom songs from the old analysis server. No longer used (imported
+## songs now live in user://songs with a chart file), kept so old saves load.
 @export var song_list := []
-## File names of the songs in song_list, for quick lookups.
 @export var song_name := []
+## Best result per song and difficulty: {"<song id>|<difficulty>": {"score", "accuracy", "grade"}}.
+@export var best_scores := {}
+## Audio/visual sync correction in milliseconds. Positive if notes look early
+## compared to the music (e.g. Bluetooth headphones).
+@export var audio_offset_ms := 0
 
 
 ## Index of the current rank in RANKS (0 if the title is unknown).
@@ -62,19 +66,16 @@ func add_progress(points: int) -> bool:
 	return true
 
 
-## Remembers an analysed custom song. Ignores songs that are already known.
-func add_custom_song(entry: Dictionary) -> bool:
-	var file_name: String = entry.get("name", "")
-	if file_name.is_empty() or file_name in song_name:
+## Saves the result if it beats the best score for that song and difficulty.
+## Returns true if it is a new best.
+func record_result(song_id: String, difficulty: String, score: int, accuracy: float, grade: String) -> bool:
+	var key := "%s|%s" % [song_id, difficulty]
+	var best: Dictionary = best_scores.get(key, {})
+	if not best.is_empty() and int(best.get("score", 0)) >= score:
 		return false
-	song_name.append(file_name)
-	song_list.append(entry)
+	best_scores[key] = {"score": score, "accuracy": snappedf(accuracy, 0.1), "grade": grade}
 	return true
 
 
-## Returns the analysis entry for a custom song, or an empty Dictionary.
-func find_custom_song(file_name: String) -> Dictionary:
-	for entry in song_list:
-		if entry.get("name", "") == file_name:
-			return entry
-	return {}
+func best_result(song_id: String, difficulty: String) -> Dictionary:
+	return best_scores.get("%s|%s" % [song_id, difficulty], {})

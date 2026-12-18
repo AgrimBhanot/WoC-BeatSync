@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Beat analyzer: Python virtual environment and caches
+tools/beat_analyzer/.venv/
+__pycache__/

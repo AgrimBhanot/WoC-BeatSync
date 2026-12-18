@@ -1,10 +1,15 @@
 [gd_scene load_steps=17 format=4 uid="uid://d0tyfnlcfvevf"]
 
 [ext_resource type="Texture2D" uid="uid://dsgjqruqdo273" path="res://assets/sprites/world/world_tileset.png" id="1_pgcub"]
+
 [ext_resource type="FontFile" uid="uid://dsj4gwxcfl2kp" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="2_vjdx5"]
+
 [ext_resource type="Script" uid="uid://b6oa232re84aa" path="res://src/menus/start_menu/start_menu.gd" id="3_acykr"]
+
 [ext_resource type="Texture2D" uid="uid://qush1vvl5fjf" path="res://assets/sprites/ui/progress_bar_fill.png" id="4_hjarl"]
+
 [ext_resource type="FontFile" uid="uid://dojsrn2kmvgeg" path="res://assets/fonts/PixelOperator8.ttf" id="5_b2vyc"]
+
 [ext_resource type="AudioStream" uid="uid://btqyho8c4k8k" path="res://assets/audio/music/time_for_adventure.mp3" id="6_oui2c"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yxii7"]
@@ -336,30 +341,6 @@ offset_bottom = 88.0
 scale = Vector2(2, 2)
 theme_override_fonts/font = ExtResource("2_vjdx5")
 text = "BEATSYNC-ADVENTURE"
-
-[node name="UploadLocalSongsButton" type="Button" parent="Menu"]
-offset_left = 331.0
-offset_top = 450.0
-offset_right = 799.0
-offset_bottom = 527.0
-theme_override_fonts/font = ExtResource("2_vjdx5")
-text = "UPLOAD LOCAL SONGS"
-
-[node name="ChooseSongsButton" type="Button" parent="Menu"]
-offset_left = 331.0
-offset_top = 372.0
-offset_right = 799.0
-offset_bottom = 449.0
-theme_override_fonts/font = ExtResource("2_vjdx5")
-text = "CHOOSE SONGS"
-
-[node name="BuiltInSongsButton" type="Button" parent="Menu"]
-offset_left = 331.0
-offset_top = 295.0
-offset_right = 799.0
-offset_bottom = 372.0
-theme_override_fonts/font = ExtResource("2_vjdx5")
-text = "USE IN-BUILT SONGS"
 
 [node name="BackButton" type="Button" parent="Menu"]
 offset_left = 221.0
